@@ -31,7 +31,7 @@
           "id": "Rig-Qwen3.8-27B-Abliterated",
           "name": "Rig Qwen3.8 27B (dense)",
           "reasoning": true,
-          "contextWindow": 92160,
+          "contextWindow": 65536,
           "maxTokens": 16384,
           "cost": {
             "input": 0,
