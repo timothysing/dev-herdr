@@ -9,6 +9,7 @@ ARG TTYD_SHA256=8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55
 ARG GH_VERSION=2.108.0
 ARG CLAUDE_CODE_VERSION=2.1.353
 ARG CODEX_VERSION=0.179.0
+ARG PI_VERSION=1.10.0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       git openssh-client ca-certificates curl wget ripgrep fd-find jq less nano vim-tiny \
@@ -24,7 +25,7 @@ RUN curl -fsSL -o /usr/local/bin/herdr https://github.com/herdrdev/herdr/release
  && curl -fsSL https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz | tar -xz -C /tmp \
  && mv /tmp/gh_${GH_VERSION}_linux_amd64/bin/gh /usr/local/bin/gh && rm -rf /tmp/gh_*
 
-RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} @openai/codex@${CODEX_VERSION} \
+RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} @openai/codex@${CODEX_VERSION} @earendil-works/pi-coding-agent@${PI_VERSION} \
  && npm cache clean --force
 
 # Antigravity CLI (agy, Google). Installer verifies the SHA-512 from Google's release manifest; the binary goes
@@ -36,6 +37,7 @@ RUN mkdir -p /tmp/agy-home && curl -fsSL https://antigravity.google/cli/install.
 # Login shells (Herdr panes) reset PATH from /etc/profile: keep the user tool dirs on it.
 RUN printf '%s\n' 'export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$PATH"' 'export NPM_CONFIG_PREFIX="$HOME/.npm-global"' > /etc/profile.d/dev-path.sh
 
+COPY defaults/ /etc/dev-herdr/
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod 755 /usr/local/bin/entrypoint.sh
 
