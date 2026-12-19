@@ -27,6 +27,15 @@ RUN curl -fsSL -o /usr/local/bin/herdr https://github.com/herdrdev/herdr/release
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} @openai/codex@${CODEX_VERSION} \
  && npm cache clean --force
 
+# Antigravity CLI (agy, Google). Installer verifies the SHA-512 from Google's release manifest; the binary goes
+# to /usr/local/bin so it does not depend on the persistent $HOME. Version is whatever Google ships at build time.
+RUN mkdir -p /tmp/agy-home && curl -fsSL https://antigravity.google/cli/install.sh -o /tmp/agy-install.sh \
+ && HOME=/tmp/agy-home bash /tmp/agy-install.sh --dir /usr/local/bin \
+ && /usr/local/bin/agy --version && rm -rf /tmp/agy-home /tmp/agy-install.sh
+
+# Login shells (Herdr panes) reset PATH from /etc/profile: keep the user tool dirs on it.
+RUN printf '%s\n' 'export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$PATH"' 'export NPM_CONFIG_PREFIX="$HOME/.npm-global"' > /etc/profile.d/dev-path.sh
+
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod 755 /usr/local/bin/entrypoint.sh
 
