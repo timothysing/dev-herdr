@@ -17,6 +17,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && sed -i 's/# en_GB.UTF-8/en_GB.UTF-8/' /etc/locale.gen && locale-gen \
  && rm -rf /var/lib/apt/lists/*
 
+# Shared libraries Playwright's Chromium needs. Agents run as uid 1000 with no capabilities and cannot install them, so
+# without this the Dev burns time unpacking .deb files (2026-12-22). Browsers themselves live in the persistent $HOME.
+RUN npx -y playwright@1.66.1 install-deps chromium && rm -rf /var/lib/apt/lists/* /root/.npm
+
 RUN curl -fsSL -o /usr/local/bin/herdr https://github.com/herdrdev/herdr/releases/download/v${HERDR_VERSION}/herdr-linux-x86_64 \
  && echo "${HERDR_SHA256}  /usr/local/bin/herdr" | sha256sum -c - \
  && curl -fsSL -o /usr/local/bin/ttyd https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/ttyd.x86_64 \
